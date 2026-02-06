@@ -1,33 +1,401 @@
-<html>
-<head>
-  <title>Azure Container Demo App</title>
-</head>
-<style>
-h1 {
-    color: darkblue;
-    font-family:arial, sans-serif;
-    font-weight: lighter;
-} 
-</style>
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SOW Intake Workspace</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+        background: #f4f6fb;
+        color: #1f2937;
+      }
 
-<body>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
 
-<div align="center">
-<h1>Hello World From Promit</h1>
+      body {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
 
-<svg id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 49.8 49.9" width="250px" height="250px">
-  <title>ContainerInstances_rgb_UI</title>
-  <path d="M41.9,11.368A11.929,11.929,0,0,0,20.3,5.061a9.444,9.444,0,0,0-14.932,9.8A8.969,8.969,0,0,0,9.064,32H39.442A10.463,10.463,0,0,0,41.9,11.368Z" transform="translate(-0.1 -0.1)" fill="#fff"/>
-	<path d="M41.9,11.368A11.929,11.929,0,0,0,20.3,5.061a9.444,9.444,0,0,0-14.932,9.8A8.969,8.969,0,0,0,9.064,32H39.442A10.463,10.463,0,0,0,41.9,11.368Z" transform="translate(-0.1 -0.1)" fill="#27a9e1" opacity="0.6" style="isolation:isolate"/>
-	<path d="M13,22a1,1,0,0,0-1,1V49a1,1,0,0,0,1,1H37a1,1,0,0,0,1-1V23a1,1,0,0,0-1-1Z" transform="translate(-0.1 -0.1)" fill="#672a7a"/>
-	<path d="M26.95,16" transform="translate(-0.1 -0.1)" fill="none"/>
-	<path d="M34.95,20" transform="translate(-0.1 -0.1)" fill="none"/>
-	<polygon points="22.9 21.9 22.9 14.9 19.9 14.9 24.9 7.9 29.9 14.9 26.9 14.9 26.9 21.9 22.9 21.9" fill="#fff"/>
-	<path d="M26.95,16" transform="translate(-0.1 -0.1)" fill="#814a98"/>
-	<path d="M33,25H15V47H35V25ZM21,45H17V27h4Zm6,0H23V27h4Zm6,0H29V27h4Z" transform="translate(-0.1 -0.1)" fill="#b92025" opacity="0.3" style="isolation:isolate"/>
-	<path d="M33,25H15V47H35V25ZM21,45H17V27h4Zm6,0H23V27h4Zm6,0H29V27h4Z" transform="translate(-0.1 -0.1)" fill="#fff" style="isolation:isolate"/>
-</svg>
-</div>
+      header {
+        background: linear-gradient(120deg, #1d4ed8, #2563eb, #38bdf8);
+        color: #fff;
+        padding: 2.5rem 1.5rem 3rem;
+      }
 
-</body>
+      header h1 {
+        font-size: clamp(1.8rem, 2.5vw, 2.6rem);
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+      }
+
+      header p {
+        max-width: 720px;
+        font-size: 1rem;
+        line-height: 1.6;
+      }
+
+      main {
+        flex: 1;
+        width: min(1100px, 92vw);
+        margin: -2.5rem auto 3rem;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1.5rem;
+      }
+
+      .card {
+        background: #fff;
+        border-radius: 18px;
+        padding: 1.5rem;
+        box-shadow: 0 15px 30px rgba(15, 23, 42, 0.12);
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      .card h2 {
+        font-size: 1.2rem;
+      }
+
+      .helper-text {
+        color: #6b7280;
+        font-size: 0.95rem;
+        line-height: 1.5;
+      }
+
+      .upload-zone {
+        border: 2px dashed #94a3b8;
+        border-radius: 16px;
+        padding: 1.5rem;
+        text-align: center;
+        background: #f8fafc;
+      }
+
+      .upload-zone input[type="file"] {
+        margin-top: 1rem;
+      }
+
+      .file-meta {
+        font-size: 0.9rem;
+        color: #334155;
+        margin-top: 0.75rem;
+      }
+
+      .chat-window {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      .messages {
+        background: #f8fafc;
+        border-radius: 16px;
+        padding: 1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        min-height: 180px;
+        max-height: 280px;
+        overflow-y: auto;
+      }
+
+      .message {
+        padding: 0.75rem 1rem;
+        border-radius: 12px;
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 6px 12px rgba(15, 23, 42, 0.06);
+      }
+
+      .message.user {
+        background: #dbeafe;
+        align-self: flex-end;
+      }
+
+      .message.assistant {
+        background: #ecfeff;
+        align-self: flex-start;
+      }
+
+      .chat-controls {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+
+      .build-panel {
+        background: #f8fafc;
+        border-radius: 16px;
+        padding: 1rem;
+        border: 1px solid #e2e8f0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+
+      .build-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+      }
+
+      .build-actions button {
+        background: #0f766e;
+      }
+
+      .build-actions button:disabled {
+        background: #94a3b8;
+        cursor: not-allowed;
+        box-shadow: none;
+      }
+
+      .build-actions button.secondary {
+        background: #e2e8f0;
+        color: #0f172a;
+      }
+
+      .build-log {
+        display: grid;
+        gap: 0.75rem;
+      }
+
+      .build-step {
+        background: #fff;
+        border-radius: 12px;
+        padding: 0.75rem 1rem;
+        border: 1px solid #e2e8f0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.9rem;
+      }
+
+      .build-step span {
+        color: #475569;
+        font-size: 0.82rem;
+      }
+
+      .build-status {
+        font-size: 0.9rem;
+        color: #0f172a;
+      }
+
+      textarea {
+        resize: vertical;
+        min-height: 110px;
+        padding: 0.75rem 1rem;
+        border-radius: 12px;
+        border: 1px solid #cbd5f5;
+        font-family: inherit;
+        font-size: 0.95rem;
+      }
+
+      button {
+        align-self: flex-start;
+        background: #1d4ed8;
+        color: #fff;
+        border: none;
+        border-radius: 999px;
+        padding: 0.6rem 1.6rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      button:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 8px 16px rgba(29, 78, 216, 0.25);
+      }
+
+      footer {
+        text-align: center;
+        color: #64748b;
+        padding-bottom: 2rem;
+        font-size: 0.85rem;
+      }
+
+      @media (max-width: 720px) {
+        header {
+          text-align: center;
+        }
+
+        button {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>SOW Intake Workspace</h1>
+      <p>
+        Upload a statement of work (SOW) file and capture customer requirements in one place.
+        Share what the customer needs, priorities, and deadlines, and keep it attached to the
+        right document.
+      </p>
+    </header>
+
+    <main>
+      <section class="card">
+        <h2>Upload SOW File</h2>
+        <p class="helper-text">
+          Supported formats: PDF, DOCX, or TXT. You can drag-and-drop the file here or browse
+          from your device.
+        </p>
+        <div class="upload-zone">
+          <strong>Drop your SOW file here</strong>
+          <div>
+            <input id="sowFile" type="file" accept=".pdf,.doc,.docx,.txt" />
+          </div>
+          <div class="file-meta" id="fileMeta">No file selected yet.</div>
+        </div>
+      </section>
+
+      <section class="card chat-window">
+        <h2>Customer Requirement Chat</h2>
+        <p class="helper-text">
+          Summarize goals, scope, constraints, and stakeholders. Messages stay in this session
+          to help you capture key requirements.
+        </p>
+        <div class="messages" id="messageList">
+          <div class="message assistant">
+            Hi! Share the main objective, timeline, or any must-have features for this SOW.
+          </div>
+        </div>
+        <div class="chat-controls">
+          <textarea
+            id="chatInput"
+            placeholder="Describe the customer requirement, priorities, success criteria, and risks..."
+          ></textarea>
+          <button id="sendMessage" type="button">Add Requirement</button>
+        </div>
+        <div class="build-panel">
+          <strong>Build orchestration</strong>
+          <p class="helper-text">
+            When you are ready, launch the Build sequence to assign agents across architecture,
+            security, network, and best-practice reviews. The system will also draft an
+            architecture diagram in draw.io and Visio along with a design document.
+          </p>
+          <div class="build-actions">
+            <button id="buildProject" type="button" disabled>Build</button>
+            <button id="resetBuild" type="button" class="secondary">Reset</button>
+          </div>
+          <div class="build-status" id="buildStatus">
+            Add at least one requirement message to enable Build.
+          </div>
+          <div class="build-log" id="buildLog">
+            <div class="build-step">
+              Awaiting requirements input.
+              <span>Status: Idle</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      SOW Intake Workspace &mdash; organize document uploads and customer requirements together.
+    </footer>
+
+    <script>
+      const sowFile = document.getElementById('sowFile');
+      const fileMeta = document.getElementById('fileMeta');
+      const chatInput = document.getElementById('chatInput');
+      const sendMessage = document.getElementById('sendMessage');
+      const messageList = document.getElementById('messageList');
+      const buildProject = document.getElementById('buildProject');
+      const resetBuild = document.getElementById('resetBuild');
+      const buildLog = document.getElementById('buildLog');
+      const buildStatus = document.getElementById('buildStatus');
+
+      const updateFileMeta = (file) => {
+        if (!file) {
+          fileMeta.textContent = 'No file selected yet.';
+          return;
+        }
+        fileMeta.textContent = `${file.name} · ${(file.size / 1024).toFixed(1)} KB`;
+      };
+
+      sowFile.addEventListener('change', (event) => {
+        updateFileMeta(event.target.files[0]);
+      });
+
+      sendMessage.addEventListener('click', () => {
+        const message = chatInput.value.trim();
+        if (!message) {
+          chatInput.focus();
+          return;
+        }
+
+        const messageBubble = document.createElement('div');
+        messageBubble.className = 'message user';
+        messageBubble.textContent = message;
+        messageList.appendChild(messageBubble);
+        messageList.scrollTop = messageList.scrollHeight;
+        chatInput.value = '';
+        updateBuildAvailability();
+      });
+
+      const buildSteps = [
+        'Architecture agent: define target platform and component layout.',
+        'Security agent: identify compliance and threat mitigation controls.',
+        'Network agent: map connectivity, routing, and segmentation.',
+        'Best-practices agent: review operational readiness and governance.',
+        'Diagram agent: draft draw.io and Visio architecture diagrams.',
+        'Design-doc agent: compile implementation plan and assumptions.'
+      ];
+
+      const renderBuildLog = (status) => {
+        buildLog.innerHTML = '';
+        const steps = status === 'idle' ? ['Awaiting requirements input.'] : buildSteps;
+        steps.forEach((step, index) => {
+          const item = document.createElement('div');
+          item.className = 'build-step';
+          item.textContent = step;
+          const badge = document.createElement('span');
+          if (status === 'idle') {
+            badge.textContent = 'Status: Idle';
+          } else if (status === 'running') {
+            badge.textContent = index === 0 ? 'Status: Running' : 'Status: Queued';
+          } else {
+            badge.textContent = 'Status: Ready';
+          }
+          item.appendChild(badge);
+          buildLog.appendChild(item);
+        });
+      };
+
+      const updateBuildAvailability = () => {
+        const hasRequirements = messageList.querySelectorAll('.message.user').length > 0;
+        buildProject.disabled = !hasRequirements;
+        buildStatus.textContent = hasRequirements
+          ? 'Build is ready to launch. Click Build to start the agent sequence.'
+          : 'Add at least one requirement message to enable Build.';
+        if (!hasRequirements) {
+          renderBuildLog('idle');
+        }
+      };
+
+      buildProject.addEventListener('click', () => {
+        renderBuildLog('running');
+        buildStatus.textContent = 'Build sequence started. Agents are working through each track.';
+      });
+
+      resetBuild.addEventListener('click', () => {
+        renderBuildLog('idle');
+        buildStatus.textContent = 'Add at least one requirement message to enable Build.';
+        buildProject.disabled = true;
+      });
+
+      updateBuildAvailability();
+    </script>
+  </body>
 </html>
