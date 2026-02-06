@@ -151,6 +151,12 @@
         background: #0f766e;
       }
 
+      .build-actions button:disabled {
+        background: #94a3b8;
+        cursor: not-allowed;
+        box-shadow: none;
+      }
+
       .build-actions button.secondary {
         background: #e2e8f0;
         color: #0f172a;
@@ -175,6 +181,11 @@
       .build-step span {
         color: #475569;
         font-size: 0.82rem;
+      }
+
+      .build-status {
+        font-size: 0.9rem;
+        color: #0f172a;
       }
 
       textarea {
@@ -274,8 +285,11 @@
             architecture diagram in draw.io and Visio along with a design document.
           </p>
           <div class="build-actions">
-            <button id="buildProject" type="button">Build</button>
+            <button id="buildProject" type="button" disabled>Build</button>
             <button id="resetBuild" type="button" class="secondary">Reset</button>
+          </div>
+          <div class="build-status" id="buildStatus">
+            Add at least one requirement message to enable Build.
           </div>
           <div class="build-log" id="buildLog">
             <div class="build-step">
@@ -300,6 +314,7 @@
       const buildProject = document.getElementById('buildProject');
       const resetBuild = document.getElementById('resetBuild');
       const buildLog = document.getElementById('buildLog');
+      const buildStatus = document.getElementById('buildStatus');
 
       const updateFileMeta = (file) => {
         if (!file) {
@@ -326,6 +341,7 @@
         messageList.appendChild(messageBubble);
         messageList.scrollTop = messageList.scrollHeight;
         chatInput.value = '';
+        updateBuildAvailability();
       });
 
       const buildSteps = [
@@ -357,13 +373,29 @@
         });
       };
 
+      const updateBuildAvailability = () => {
+        const hasRequirements = messageList.querySelectorAll('.message.user').length > 0;
+        buildProject.disabled = !hasRequirements;
+        buildStatus.textContent = hasRequirements
+          ? 'Build is ready to launch. Click Build to start the agent sequence.'
+          : 'Add at least one requirement message to enable Build.';
+        if (!hasRequirements) {
+          renderBuildLog('idle');
+        }
+      };
+
       buildProject.addEventListener('click', () => {
         renderBuildLog('running');
+        buildStatus.textContent = 'Build sequence started. Agents are working through each track.';
       });
 
       resetBuild.addEventListener('click', () => {
         renderBuildLog('idle');
+        buildStatus.textContent = 'Add at least one requirement message to enable Build.';
+        buildProject.disabled = true;
       });
+
+      updateBuildAvailability();
     </script>
   </body>
 </html>
