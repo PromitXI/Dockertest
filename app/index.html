@@ -131,6 +131,52 @@
         gap: 0.75rem;
       }
 
+      .build-panel {
+        background: #f8fafc;
+        border-radius: 16px;
+        padding: 1rem;
+        border: 1px solid #e2e8f0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+
+      .build-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+      }
+
+      .build-actions button {
+        background: #0f766e;
+      }
+
+      .build-actions button.secondary {
+        background: #e2e8f0;
+        color: #0f172a;
+      }
+
+      .build-log {
+        display: grid;
+        gap: 0.75rem;
+      }
+
+      .build-step {
+        background: #fff;
+        border-radius: 12px;
+        padding: 0.75rem 1rem;
+        border: 1px solid #e2e8f0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.9rem;
+      }
+
+      .build-step span {
+        color: #475569;
+        font-size: 0.82rem;
+      }
+
       textarea {
         resize: vertical;
         min-height: 110px;
@@ -220,6 +266,24 @@
           ></textarea>
           <button id="sendMessage" type="button">Add Requirement</button>
         </div>
+        <div class="build-panel">
+          <strong>Build orchestration</strong>
+          <p class="helper-text">
+            When you are ready, launch the Build sequence to assign agents across architecture,
+            security, network, and best-practice reviews. The system will also draft an
+            architecture diagram in draw.io and Visio along with a design document.
+          </p>
+          <div class="build-actions">
+            <button id="buildProject" type="button">Build</button>
+            <button id="resetBuild" type="button" class="secondary">Reset</button>
+          </div>
+          <div class="build-log" id="buildLog">
+            <div class="build-step">
+              Awaiting requirements input.
+              <span>Status: Idle</span>
+            </div>
+          </div>
+        </div>
       </section>
     </main>
 
@@ -233,6 +297,9 @@
       const chatInput = document.getElementById('chatInput');
       const sendMessage = document.getElementById('sendMessage');
       const messageList = document.getElementById('messageList');
+      const buildProject = document.getElementById('buildProject');
+      const resetBuild = document.getElementById('resetBuild');
+      const buildLog = document.getElementById('buildLog');
 
       const updateFileMeta = (file) => {
         if (!file) {
@@ -259,6 +326,43 @@
         messageList.appendChild(messageBubble);
         messageList.scrollTop = messageList.scrollHeight;
         chatInput.value = '';
+      });
+
+      const buildSteps = [
+        'Architecture agent: define target platform and component layout.',
+        'Security agent: identify compliance and threat mitigation controls.',
+        'Network agent: map connectivity, routing, and segmentation.',
+        'Best-practices agent: review operational readiness and governance.',
+        'Diagram agent: draft draw.io and Visio architecture diagrams.',
+        'Design-doc agent: compile implementation plan and assumptions.'
+      ];
+
+      const renderBuildLog = (status) => {
+        buildLog.innerHTML = '';
+        const steps = status === 'idle' ? ['Awaiting requirements input.'] : buildSteps;
+        steps.forEach((step, index) => {
+          const item = document.createElement('div');
+          item.className = 'build-step';
+          item.textContent = step;
+          const badge = document.createElement('span');
+          if (status === 'idle') {
+            badge.textContent = 'Status: Idle';
+          } else if (status === 'running') {
+            badge.textContent = index === 0 ? 'Status: Running' : 'Status: Queued';
+          } else {
+            badge.textContent = 'Status: Ready';
+          }
+          item.appendChild(badge);
+          buildLog.appendChild(item);
+        });
+      };
+
+      buildProject.addEventListener('click', () => {
+        renderBuildLog('running');
+      });
+
+      resetBuild.addEventListener('click', () => {
+        renderBuildLog('idle');
       });
     </script>
   </body>
